@@ -26,6 +26,14 @@ public class TaxiDispatchAgent extends Agent {
         });
     }
 
+    private void notifyGui(String content) {
+        ACLMessage m = new ACLMessage(ACLMessage.INFORM);
+        m.addReceiver(new AID("gui", AID.ISLOCALNAME));
+        m.setOntology("stats");
+        m.setContent(content);
+        send(m);
+    }
+
     private void retryLater(ACLMessage request) {
         addBehaviour(new WakerBehaviour(this, 2000) {
             @Override
@@ -38,6 +46,7 @@ public class TaxiDispatchAgent extends Agent {
     private class Auction extends ContractNetInitiator {
         private final ACLMessage request;
         private AID winner;
+        private int winningCost;
 
         Auction(ACLMessage request) {
             super(TaxiDispatchAgent.this, new ACLMessage(ACLMessage.CFP));
@@ -74,9 +83,10 @@ public class TaxiDispatchAgent extends Agent {
                 }
             }
             if (best == null) {
-                retryLater(request);
+                retryLater(request);   // everyone is busy
                 return;
             }
+            winningCost = bestCost;
             best.setPerformative(ACLMessage.ACCEPT_PROPOSAL);
             best.setContent(request.getContent());
             System.out.println("dispatcher: " + winner.getLocalName() + " takes "
@@ -88,6 +98,7 @@ public class TaxiDispatchAgent extends Agent {
             ACLMessage done = request.createReply();
             done.setPerformative(ACLMessage.INFORM);
             send(done);
+            notifyGui(String.valueOf(winningCost));
         }
 
         @Override

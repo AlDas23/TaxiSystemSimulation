@@ -1,24 +1,13 @@
 package grp.AlexD;
 
+import grp.AlexD.Agents.CityGuiAgent;
 import jade.core.Runtime;
-import jade.core.Profile;
 import jade.core.ProfileImpl;
 import jade.wrapper.AgentContainer;
-import jade.wrapper.AgentController;
 
 public class Main {
-    public static void main(String[] args) {
-        try {
-            Runtime rt = Runtime.instance();
-            Profile p = new ProfileImpl();
-            AgentContainer container = rt.createMainContainer(p);
-
-            // Start RMA GUI
-            AgentController rma = container.createNewAgent("rma", "jade.tools.rma.rma", null);
-            rma.start();
-        } catch (Exception e) {
-            /*  */
-            e.printStackTrace();
-        }
+    public static void main(String[] args) throws Exception {
+        AgentContainer c = Runtime.instance().createMainContainer(new ProfileImpl());
+        c.createNewAgent("gui", CityGuiAgent.class.getName(), null).start();
     }
 }
